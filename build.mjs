@@ -1,5 +1,5 @@
-// Genera la web estática completa (pily.es) en la raíz del repo.
-// Uso: npm install && npm run build
+// Genera la web estática completa (pily.es) en dist/ (lo que publica Vercel).
+// Uso: npm install && npm run build      (o: node build.mjs <carpeta>)
 //  - configurador/  app del rack (index.html + app.js + manifold.wasm)
 //  - index.html, equipos/, guia/, recomendaciones/, te-lo-monto/, 404.html
 //  - assets/, favicon.svg, sitemap.xml, robots.txt
@@ -8,7 +8,10 @@ import path from 'path';
 import { SITE, page } from './site/layout.mjs';
 import * as P from './site/pages.mjs';
 
-const OUT = process.argv[2] || '.';
+const OUT = process.argv[2] || 'dist';
+if (path.resolve(OUT) === process.cwd() || process.cwd().startsWith(path.resolve(OUT) + path.sep)) throw new Error('La carpeta de salida no puede ser el repo ni una carpeta superior');
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
 const write = (rel, data) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
 const toFile = (p) => p.endsWith('.html') ? p.slice(1) : p.slice(1) + 'index.html';
 

@@ -543,7 +543,7 @@ function highlight() {
     const on = has && m.userData.partId === selected.partId && m.userData.pieceIdx === selected.pieceIdx;
     const p = current.parts.find(x => x.id === m.userData.partId);
     if (!p) continue;
-    m.material = on ? mat(themeColors().accent || '#d2601a', { emissive: '#5a2000', emissiveIntensity: 0.35 }) : has ? mat(p.color, { transparent: true, opacity: 0.28, depthWrite: false }) : mat(p.color);
+    m.material = on ? mat(themeColors().accent || '#d2601a', { emissive: '#05324a', emissiveIntensity: 0.35 }) : has ? mat(p.color, { transparent: true, opacity: 0.28, depthWrite: false }) : mat(p.color);
   }
 }
 function showBed() {

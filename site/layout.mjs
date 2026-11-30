@@ -14,7 +14,9 @@ export const SITE = {
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const abs = (p) => SITE.url + p;
 
-export const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="6" fill="var(--deep)"/><rect x="7" y="7" width="18" height="5" rx="1.5" fill="#7fffd4"/><rect x="7" y="14" width="18" height="5" rx="1.5" fill="#43e0bf"/><rect x="7" y="21" width="18" height="5" rx="1.5" fill="#1aa894"/><circle cx="22" cy="9.5" r="1" fill="#0a3a35"/><circle cx="22" cy="16.5" r="1" fill="#0a3a35"/></svg>`;
+export const LOGO = `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ed3c5"/><stop offset="1" stop-color="#157aa3"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#pg)"/><rect x="16" y="12" width="32" height="40" rx="6" fill="#fff"/><rect x="21" y="18" width="22" height="7" rx="2.5" fill="#3ed3c5"/><rect x="21" y="28.5" width="22" height="7" rx="2.5" fill="#1c8fb5"/><rect x="21" y="39" width="22" height="7" rx="2.5" fill="#157aa3"/><circle cx="38.5" cy="21.5" r="1.7" fill="#fff"/><circle cx="38.5" cy="32" r="1.7" fill="#fff"/></svg>`;
+// Icono grande (va sobre la baldosa con degradado de .app-icon)
+export const ICON_BIG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="6" width="44" height="52" rx="9" fill="#fff"/><rect x="17" y="14" width="30" height="9" rx="3" fill="#3ed3c5"/><rect x="17" y="27.5" width="30" height="9" rx="3" fill="#1c8fb5"/><rect x="17" y="41" width="30" height="9" rx="3" fill="#157aa3"/><circle cx="41" cy="18.5" r="2.2" fill="#fff"/><circle cx="41" cy="32" r="2.2" fill="#fff"/><circle cx="41" cy="45.5" r="2.2" fill="#fff"/></svg>`;
 
 const NAV = [
   ['/configurador/', 'Configurador'],
@@ -23,7 +25,7 @@ const NAV = [
   ['/recomendaciones/', 'Qué compro'],
 ];
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap';
 
 export function contactHref() { return SITE.contact ? (SITE.contact.includes('@') && !SITE.contact.includes('/') ? 'mailto:' + SITE.contact : SITE.contact) : '/te-lo-monto/#contacto'; }
 
@@ -43,7 +45,7 @@ export function page({ path, title, description, body, jsonld = [], crumbs = nul
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
-<meta name="theme-color" content="#0a3a35">
+<meta name="theme-color" content="#1679a3">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:locale" content="${SITE.locale}">

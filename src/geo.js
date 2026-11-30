@@ -594,7 +594,7 @@ export function wallSegments(cfg, g) {
 //  Lista de piezas
 // ------------------------------------------------------------------
 //  Cada pieza: { id, name, group, color, sig, build(K) -> solid, print, plane, inst: [{t, s}], panelId?, explode }
-export const COLORS = { frame: '#178f80', panel: '#8fe3d3', side: '#3dbfac', tray: '#3dbfac', acc: '#0e6f64', rail: '#25a593' };
+export const COLORS = { frame: '#1c8fb5', panel: '#a9e9e2', side: '#3ec9bc', tray: '#3ec9bc', acc: '#157aa3', rail: '#2aa7c2' };
 
 export function panelLabel(p) {
   if (p.side === 'top') return SIDES.top;
