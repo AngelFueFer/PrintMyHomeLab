@@ -1,5 +1,5 @@
 // Contenido de las páginas estáticas de pily.es
-import { SITE, esc, abs, page, contactHref } from './layout.mjs';
+import { SITE, esc, abs, page, contactHref, ICON_BIG } from './layout.mjs';
 import { DEVICES, DEVICE_CATS, fitIn, uFor, MAX_W_STOPS } from '../src/devices.js';
 
 const ICON = {
@@ -45,20 +45,32 @@ export function home() {
   const pop = POPULAR.map(id => DEVICES.find(d => d.id === id)).filter(Boolean);
   const nComp = DEVICES.filter(d => !['switch', 'router'].includes(d.cat)).length;
   const body = `
-<section class="hero">
+<section class="hero on-grad">
   <div class="wrap">
-    <div>
-      <span class="eyebrow">Home lab · Impresión 3D</span>
-      <h1>Tu home lab en un rack de 10″ <span>impreso en 3D</span></h1>
-      <p class="lead">Diseña un mini rack a la medida de tus equipos, descarga los STL ya partidos para tu impresora y móntalo en una tarde. O deja que te lo monte yo.</p>
-      <div class="btns"><a class="btn-l primary" href="/configurador/">Diseñar mi rack</a><a class="btn-l" href="/te-lo-monto/">Que me lo monten</a></div>
-      <div class="facts"><div><b>${DEVICES.length}</b>equipos con medidas reales</div><div><b>10″ y 19″</b>de 1 a 42 U</div><div><b>STL</b>partidos para tu cama</div></div>
-    </div>
-    <div class="hero-shot"><img src="/assets/rack-3d.webp" width="1200" height="1020" alt="Rack de 10 pulgadas de 14U con mini PC, discos, placa base y router, visto en 3D en el configurador" fetchpriority="high"></div>
+    <div class="app-icon">${ICON_BIG}</div>
+    <h1>Tu home lab en un rack de 10″ impreso en 3D</h1>
+    <p class="lead">Diseña un mini rack a la medida de tus equipos, descarga los STL ya partidos para tu impresora y móntalo en una tarde. O deja que te lo monte yo.</p>
+    <div class="btns"><a class="btn-l" href="/configurador/">Diseñar mi rack</a><a class="btn-l" href="/te-lo-monto/">Que me lo monten</a></div>
+    <div class="facts"><div><b>${DEVICES.length}</b>equipos con medidas reales</div><div><b>10″ y 19″</b>de 1 a 42 U</div><div><b>STL</b>partidos para tu cama</div></div>
   </div>
 </section>
 
 <section class="section">
+  <div class="wrap showcase">
+    <div class="shot"><img src="/assets/rack-3d.webp" width="1200" height="1020" alt="Rack de 10 pulgadas de 14U con mini PC, discos, placa base y router, visto en 3D en el configurador" fetchpriority="high"></div>
+    <div>
+      <span class="eyebrow">El configurador</span>
+      <h2>Así es tu rack antes de imprimirlo</h2>
+      <p class="lead">Lo ves en 3D, lo giras, lo despiezas y ves cómo queda cada pieza en la cama de tu impresora. Cuando te guste, descargas un ZIP con todos los STL.</p>
+      <ul class="muted" style="padding-left:20px;margin:0 0 24px">
+        <li>Raíles metálicos o impresos</li><li>Ventiladores, rejillas, patch panel y pasacables</li><li>Piezas grandes partidas con colas de milano</li><li>Lista de tornillos y gramos de filamento</li>
+      </ul>
+      <a class="btn-l primary" href="/configurador/">Abrir el configurador</a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
   <div class="wrap">
     <span class="eyebrow">Cómo funciona</span>
     <h2>De la estantería desordenada a un rack en cuatro pasos</h2>
@@ -71,7 +83,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section alt">
+<section class="section">
   <div class="wrap">
     <span class="eyebrow">Por qué 10 pulgadas</span>
     <h2>Un rack pequeño para un home lab de verdad</h2>
@@ -86,7 +98,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section">
+<section class="section alt">
   <div class="wrap">
     <span class="eyebrow">Equipos</span>
     <h2>¿Cabe tu equipo? Medidas reales de ${nComp} ordenadores y ${DEVICES.length - nComp} switches y routers</h2>
@@ -96,7 +108,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section alt">
+<section class="section">
   <div class="wrap">
     <span class="eyebrow">Dos caminos</span>
     <h2>Hazlo tú o encárgamelo</h2>
@@ -111,7 +123,7 @@ export function home() {
   </div>
 </section>
 
-<section class="section">
+<section class="section alt">
   <div class="wrap" style="max-width:860px">
     <span class="eyebrow">Preguntas frecuentes</span>
     <h2>Lo que más se pregunta</h2>
@@ -387,12 +399,12 @@ export function service() {
     ? `<a class="btn-l primary" href="${esc(contactHref())}">Escríbeme</a>`
     : `<a class="btn-l primary" href="${SITE.github}/issues/new?title=Quiero%20un%20rack%20montado" rel="noopener">Escríbeme en GitHub</a>`;
   const body = `
-<section class="hero" style="padding-bottom:40px"><div class="wrap" style="grid-template-columns:minmax(0,1fr)">
+<section class="hero on-grad"><div class="wrap">
 <div>%%CRUMBS%%
-<span class="eyebrow">Servicio</span>
+<div class="app-icon">${ICON_BIG}</div>
 <h1>${title}</h1>
 <p class="lead">Si no tienes impresora o no te apetece pasar el fin de semana con el soldador, te lo dejo hecho: diseñado para tus equipos, impreso, montado y con los cables en su sitio.</p>
-<div class="btns"><a class="btn-l primary" href="#contacto">Pedir el mío</a><a class="btn-l" href="/configurador/">Diseñarlo antes yo</a></div></div>
+<div class="btns"><a class="btn-l" href="#contacto">Pedir el mío</a><a class="btn-l" href="/configurador/">Diseñarlo antes yo</a></div></div>
 </div></section>
 <section class="section"><div class="wrap">
 <h2>Qué incluye</h2>

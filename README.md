@@ -11,7 +11,7 @@ El configurador es una web para diseñar un mini-rack de 10″ o 19″ impreso e
 
 Lo ves en 3D, pones ventiladores con un clic sobre cualquier tapa y descargas un ZIP con todos los STL ya orientados y partidos para tu impresora.
 
-**Web:** https://pily.es (copia en https://angelfuefer.github.io/PrintMyHomeLab/)
+**Web:** https://pily.es (publicada con Vercel)
 
 ## Cómo funciona
 - Todo corre en el navegador, sin servidor. La geometría se calcula con [Manifold](https://github.com/elalish/manifold) (WebAssembly) y se muestra con [three.js](https://threejs.org/). Si Manifold no carga, usa [JSCAD](https://github.com/jscad/OpenJSCAD.org) como respaldo.
@@ -34,7 +34,7 @@ Además: tuercas enjauladas M6 con tornillos M6×12 (4 por tapa frontal o traser
 La web genera los raíles en L de 5 mm, partidos en tramos que caben en tu cama y unidos con espigas de acero de 3 mm. Llevan insertos roscados M5 (Ø6,4) para las tapas y M4 (Ø5,6) para los laterales. Imprímelos en PETG o ASA con 5 perímetros. Para un rack cargado, mejor metálicos.
 
 ## Estructura de la web
-La web es estática y se genera con `npm run build` en la raíz del repo (GitHub Pages sirve la rama `main` desde la raíz).
+La web es estática. `npm run build` la genera en `dist/` (no se sube al repo) y Vercel la publica con la configuración de `vercel.json`.
 
 | Ruta | Qué es |
 |---|---|
@@ -60,18 +60,22 @@ Fuentes:
 | `site/pages.mjs` | Texto de todas las páginas |
 | `site/site.css` | Estilos comunes (paleta aguamarina, modo claro y oscuro) |
 | `site/static/` | Favicon, imagen para redes e imagen de portada |
+| `vercel.json` | Despliegue en Vercel: comando de build, carpeta `dist`, cabeceras y caché |
 
 ```bash
 npm install
-npm run build
+npm run build          # genera dist/
+npx serve dist         # para verla en local
 ```
 
 Para añadir un equipo, mete una línea en `src/devices.js` con sus medidas y el enlace a la ficha, y vuelve a compilar: sale en el configurador, en la tabla, en su propia página y en el sitemap.
 
-### Dominio pily.es
-1. En GitHub: Settings → Pages → Custom domain → `pily.es` (crea el archivo `CNAME`) y marca «Enforce HTTPS».
-2. En tu proveedor de DNS: registros `A` de `pily.es` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un `CNAME` de `www` a `angelfuefer.github.io`.
-3. Da de alta `https://pily.es` en Google Search Console y envía `https://pily.es/sitemap.xml`.
+### Publicar en Vercel con pily.es
+1. En [vercel.com](https://vercel.com): **Add New → Project** e importa este repo. No hace falta tocar nada: Vercel lee `vercel.json` (instala con `npm ci`, ejecuta `npm run build` y publica `dist/`). Cada push a `main` publica la web y cada pull request tiene su vista previa.
+2. En el proyecto: **Settings → Domains**, añade `pily.es` y `www.pily.es` (que `www` redirija a `pily.es`).
+3. En tu proveedor de DNS pon los registros que te muestre Vercel (normalmente un `A` de `pily.es` a `76.76.21.21` y un `CNAME` de `www` a `cname.vercel-dns.com`). Vercel pone el HTTPS solo.
+4. Cuando la web funcione en pily.es, desactiva GitHub Pages (Settings → Pages → None): la raíz del repo ya no tiene la web compilada.
+5. Da de alta `https://pily.es` en Google Search Console y envía `https://pily.es/sitemap.xml`.
 
 ## Aviso
 Las medidas de los equipos (router, mini PC, agujeros de la placa base) son aproximadas. Mídelos antes de imprimir.
