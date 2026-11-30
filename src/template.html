@@ -1,32 +1,19 @@
-<title>PrintMyHomeLab</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: banco de trabajo — columna de ajustes a la izquierda, visor 3D y lista de impresión a la derecha */
-:root {
-  --bg: #eef0f2; --panel: #ffffff; --panel-2: #f6f7f8; --line: #d8dce1; --fg: #1d2329; --muted: #5d6873;
-  --accent: #d2601a; --accent-fg: #ffffff; --accent-soft: #fbe6d6; --ok: #2f7d4f; --warn: #b26a00; --bad: #b3261e;
-  --view: #e4e7ea; --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121519; --panel: #1a1e23; --panel-2: #20252b; --line: #2e353d; --fg: #e6e9ec; --muted: #9aa5b0;
-  --accent: #f08a45; --accent-fg: #1a0f07; --accent-soft: #3a2516; --ok: #5cc28a; --warn: #f0b04a; --bad: #ff8a80; --view: #171b20; color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #121519; --panel: #1a1e23; --panel-2: #20252b; --line: #2e353d; --fg: #e6e9ec; --muted: #9aa5b0;
-  --accent: #f08a45; --accent-fg: #1a0f07; --accent-soft: #3a2516; --ok: #5cc28a; --warn: #f0b04a; --bad: #ff8a80; --view: #171b20; color-scheme: dark }
-html, body { height: 100%; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+.app-page { font-size: 14px; line-height: 1.45; }
+.app-page .site-head { position: relative; }
 * { box-sizing: border-box; }
 button, input, select { font: inherit; color: inherit; }
-.app { display: grid; grid-template-columns: 372px minmax(0, 1fr); height: 100%; min-height: 0; }
+.app { display: grid; grid-template-columns: 372px minmax(0, 1fr); height: calc(100vh - 61px); height: calc(100dvh - 61px); min-height: 560px; border-bottom: 1px solid var(--line); }
 .side { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; min-height: 0;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-block: 18px 32px; display: flex; flex-direction: column; gap: 22px; }
 .main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(260px, 1fr) minmax(0, 42%); min-width: 0; min-height: 0;
   padding-right: max(0px, env(safe-area-inset-right, 0px)); }
-h1 { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; line-height: 1.2; }
+.presetsel { flex: 1; min-width: 0; padding: 4px 6px; }
+.srclink { font-size: 12px; }
+.app-info { padding: 56px 0 72px; }
+.app-info .wrap { max-width: 900px; }
 .brand { display: flex; flex-direction: column; gap: 4px; }
 .brand p { margin: 0; color: var(--muted); font-size: 13px; }
 .dims { font-family: var(--font-mono); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; }
@@ -194,7 +181,6 @@ body.modal { overflow: hidden; }
   .edprops { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; }
 }
 @media (max-width: 860px) {
-  html, body { height: auto; }
   .app { grid-template-columns: minmax(0, 1fr); height: auto; }
   .main { order: -1; grid-template-rows: auto 58vh auto; padding-left: 0; }
   .side { border-right: 0; border-top: 1px solid var(--line); overflow: visible; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -209,8 +195,8 @@ body.modal { overflow: hidden; }
 <div class="app">
   <aside class="side" id="side">
     <div class="brand">
-      <h1>PrintMyHomeLab</h1>
-      <p>Elige los raíles, pon las tapas que quieras con su diseño y coloca las baldas donde las necesites. Descarga los STL ya partidos para tu impresora.</p>
+      <h1>Configurador de rack para home lab</h1>
+      <p>Elige los raíles, pon las tapas con su diseño y coloca cada equipo en su balda: hay más de 60 modelos con sus medidas reales. Descarga los STL ya partidos para tu impresora.</p>
     </div>
     <div class="dims" id="dims"></div>
 
@@ -332,7 +318,6 @@ body.modal { overflow: hidden; }
   "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
 } }</script>
-<script>window.__MANIFOLD_WASM_B64 = "%%WASM%%";</script>
 <script type="module">
 %%APP%%
 </script>

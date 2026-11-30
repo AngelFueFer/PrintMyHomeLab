@@ -1,15 +1,17 @@
-# PrintMyHomeLab
+# PrintMyHomeLab · pily.es
 
-Configurador de rack para home lab.
-Web para diseñar un mini-rack de 10″ o 19″ impreso en 3D:
+Web de home lab de [pily.es](https://pily.es): configurador de rack, medidas de equipos, guías y servicio de montaje.
+
+El configurador es una web para diseñar un mini-rack de 10″ o 19″ impreso en 3D:
 
 - **Raíles de esquina** metálicos (con enlaces de compra) o impresos en L, partidos en tramos que caben en tu cama.
 - **Tapas independientes** en frontal, trasera, laterales y arriba. Cada una con un diseño propio: plantillas (lisa, ranuras, panal, rejilla, ventilador, ventana, patch panel) o un editor 2D donde colocas ventiladores, agujeros, ranuras, panales y keystones. También puedes importar tus propios diseños en **DXF o SVG**, o descargar la plantilla CAD de cada tapa con sus medidas para dibujarla en tu programa de CAD. Las tapas se agrupan por lado y se pueden unir o partir.
-- **Baldas** en la U que quieras: bandeja genérica, mini PC, router, discos o placa base vertical con fuente SFX.
+- **Baldas** en la U que quieras: bandeja genérica, mini PC, router, switch, discos o placa base vertical con fuente SFX.
+- **Catálogo de 65 equipos** (53 ordenadores y 12 switches/routers) con medidas reales y enlace a su fuente, en `src/devices.js`. Cada balda puede elegir su equipo y ponerse sus medidas.
 
 Lo ves en 3D, pones ventiladores con un clic sobre cualquier tapa y descargas un ZIP con todos los STL ya orientados y partidos para tu impresora.
 
-**Web:** https://angelfuefer.github.io/PrintMyHomeLab/
+**Web:** https://pily.es (copia en https://angelfuefer.github.io/PrintMyHomeLab/)
 
 ## Cómo funciona
 - Todo corre en el navegador, sin servidor. La geometría se calcula con [Manifold](https://github.com/elalish/manifold) (WebAssembly) y se muestra con [three.js](https://threejs.org/). Si Manifold no carga, usa [JSCAD](https://github.com/jscad/OpenJSCAD.org) como respaldo.
@@ -31,21 +33,45 @@ Además: tuercas enjauladas M6 con tornillos M6×12 (4 por tapa frontal o traser
 ### Impresos
 La web genera los raíles en L de 5 mm, partidos en tramos que caben en tu cama y unidos con espigas de acero de 3 mm. Llevan insertos roscados M5 (Ø6,4) para las tapas y M4 (Ø5,6) para los laterales. Imprímelos en PETG o ASA con 5 perímetros. Para un rack cargado, mejor metálicos.
 
-## Código
+## Estructura de la web
+La web es estática y se genera con `npm run build` en la raíz del repo (GitHub Pages sirve la rama `main` desde la raíz).
+
+| Ruta | Qué es |
+|---|---|
+| `/` | Portada |
+| `/configurador/` | El configurador (`index.html`, `app.js`, `manifold.wasm`) |
+| `/equipos/` y `/equipos/<modelo>/` | Tabla de medidas y una ficha por equipo |
+| `/guia/…` | Guías: rack de 10″ impreso, 10″ o 19″ |
+| `/recomendaciones/` | Qué compro y por qué |
+| `/te-lo-monto/` | Servicio de montaje |
+| `sitemap.xml`, `robots.txt`, `404.html` | SEO |
+
+Fuentes:
+
 | Archivo | Qué hace |
 |---|---|
+| `src/devices.js` | Catálogo de equipos con medidas y fuente |
 | `src/geo.js` | Medidas, raíles, tapas (plantillas y formas 2D), baldas y piezas del rack |
 | `src/kernel.js` | Adaptadores CSG (Manifold / JSCAD), mallas y exportación STL |
 | `src/pipeline.js` | Generación de cada pieza y corte según la cama |
 | `src/app.js` | Interfaz, visor 3D, editor 2D de tapas, ventiladores y descargas |
-| `src/template.html` | Estilos y maquetación |
-
-`index.html` es la web ya compilada (incluye el WASM de Manifold). Para regenerarla tras cambiar `src/`:
+| `src/template.html` | Estilos y maquetación del configurador |
+| `site/layout.mjs` | Cabecera, pie y `<head>` con SEO. Aquí van el dominio (`SITE.url`) y el contacto (`SITE.contact`) |
+| `site/pages.mjs` | Texto de todas las páginas |
+| `site/site.css` | Estilos comunes (paleta aguamarina, modo claro y oscuro) |
+| `site/static/` | Favicon, imagen para redes e imagen de portada |
 
 ```bash
 npm install
 npm run build
 ```
+
+Para añadir un equipo, mete una línea en `src/devices.js` con sus medidas y el enlace a la ficha, y vuelve a compilar: sale en el configurador, en la tabla, en su propia página y en el sitemap.
+
+### Dominio pily.es
+1. En GitHub: Settings → Pages → Custom domain → `pily.es` (crea el archivo `CNAME`) y marca «Enforce HTTPS».
+2. En tu proveedor de DNS: registros `A` de `pily.es` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un `CNAME` de `www` a `angelfuefer.github.io`.
+3. Da de alta `https://pily.es` en Google Search Console y envía `https://pily.es/sitemap.xml`.
 
 ## Aviso
 Las medidas de los equipos (router, mini PC, agujeros de la placa base) son aproximadas. Mídelos antes de imprimir.

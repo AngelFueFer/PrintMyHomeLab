@@ -22,6 +22,7 @@ const fmt = (n, d = 0) => n.toLocaleString('es-ES', { minimumFractionDigits: d, 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+let hadSaved = false;
 let cfg = load();
 let K = null;
 const cache = new Map();
@@ -33,7 +34,8 @@ let runToken = 0;
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
-    if (s && s.v === 2 && Array.isArray(s.panels)) return syncConfig({ ...defaultConfig(), ...s });
+    if (s && s.v === 2 && Array.isArray(s.panels)) hadSaved = true;
+    if (hadSaved) return syncConfig({ ...defaultConfig(), ...s });
   } catch (e) {}
   return defaultConfig();
 }
@@ -69,10 +71,10 @@ function initControls() {
     changed();
   });
   $('addShelf').addEventListener('click', () => {
-    const g = derive(cfg);
-    let u = 1; for (const s of cfg.shelves) u = Math.max(u, s.u + shelfSpan(s, g));
-    if (u > g.NU) u = g.NU;
-    cfg.shelves.push(defaultShelf($('addShelfType').value, u));
+    const g = derive(cfg), s = defaultShelf($('addShelfType').value, 1);
+    const u = freeShelfU(cfg, shelfSpan(s, g), g);
+    if (u === null) { toast('No queda hueco para esta balda. Sube el alto del rack o quita otra balda.'); return; }
+    s.u = u; cfg.shelves.push(s);
     changed();
   });
 
@@ -105,8 +107,9 @@ function initControls() {
   sl.addEventListener('change', e => {
     const el = e.target, row = el.closest('[data-sid]'); if (!row) return;
     const s = cfg.shelves.find(x => x.id === row.dataset.sid), f = el.dataset.f;
-    if (f === 'label') s.label = el.value.slice(0, 40);
-    else if (f.startsWith('dev')) { const v = clamp(+el.value, 10, 600); if (!isNaN(v)) s.dev[+f[3]] = v; }
+    if (f === 'preset') applyPreset(s, el.value);
+    else if (f === 'label') { s.label = el.value.slice(0, 40); s.preset = ''; }
+    else if (f.startsWith('dev')) { const v = clamp(+el.value, 10, 600); if (!isNaN(v)) { s.dev[+f[3]] = v; s.preset = ''; } }
     else { const v = Math.round(+el.value); if (!isNaN(v)) s[f] = clamp(v, +el.min, +el.max); }
     changed(true);
   });
@@ -209,7 +212,7 @@ function renderControls() {
       ${!folded && list.length > 1 && side !== 'top' ? `<button type="button" class="btn sm" data-joinall="${side}">Unir todas</button>` : ''}</div>${strip}`;
     if (folded) { html += '</div>'; continue; }
     for (const p of list) {
-      const tplOpts = Object.entries(TEMPLATES).filter(([k]) => k !== 'patch' || side === 'front' || side === 'rear')
+      const tplOpts = Object.entries(TEMPLATES).filter(([k]) => !FRONT_ONLY.has(k) || side === 'front' || side === 'rear')
         .map(([k, n]) => `<option value="${k}"${p.auto && p.tpl === k ? ' selected' : ''}>${n}</option>`).join('') + (p.auto ? '' : '<option value="" selected>Diseño propio</option>');
       const range = side === 'top' ? '' : `<label>U <input type="number" data-f="u0" min="1" max="${g.NU}" value="${p.u0}" aria-label="Primera U"></label><label>alto <input type="number" data-f="nu" min="1" max="${g.NU}" value="${p.nu}" aria-label="Alto en U"></label>`;
       html += `<div class="prow${clash.has(p.id) ? ' clash' : ''}" data-pid="${p.id}">
@@ -234,7 +237,7 @@ function renderControls() {
     if (s.type === 'discos') rows += `<label>HDD <input type="number" data-f="hdd" min="0" max="4" value="${s.hdd}"></label><label>SSD <input type="number" data-f="ssd" min="0" max="8" value="${s.ssd}"></label>`;
     if (s.type === 'placa') rows += `<label>SSD <input type="number" data-f="ssd" min="0" max="8" value="${s.ssd}"></label>`;
     let extra = '';
-    if (s.dev) extra = `<div class="row"><input type="text" data-f="label" value="${esc(s.label || '')}" aria-label="Nombre del equipo" placeholder="Nombre del equipo"></div>
+    if (s.dev) extra = `<div class="row">${presetSelect(s, g)}</div><div class="row"><input type="text" data-f="label" value="${esc(s.label || '')}" aria-label="Nombre del equipo" placeholder="Nombre del equipo"></div>
       <div class="row"><span>Equipo (mm)</span><label>an <input type="number" data-f="dev0" min="10" max="600" value="${s.dev[0]}"></label><label>fo <input type="number" data-f="dev1" min="10" max="600" value="${s.dev[1]}"></label><label>al <input type="number" data-f="dev2" min="5" max="400" value="${s.dev[2]}"></label></div>`;
     const covered = cfg.panels.some(p => p.side === 'front' && s.u >= p.u0 && s.u < p.u0 + p.nu) && cfg.panels.some(p => p.side === 'rear' && s.u >= p.u0 && s.u < p.u0 + p.nu);
     sh += `<div class="mod" data-sid="${s.id}"><div class="u">U${s.u}<span>${span}U</span></div><div class="body">
@@ -245,6 +248,51 @@ function renderControls() {
   if (!shelves.length) sh = '<div class="free-u">Sin baldas. Añade una abajo.</div>';
   $('shelfList').innerHTML = sh;
   $('shelvesEye').innerHTML = eyeBtn('shelves', 'todas las baldas');
+}
+
+// Selector de equipo del catálogo (medidas reales con fuente)
+function presetSelect(s) {
+  const cats = s.type === 'switch' ? ['switch'] : s.type === 'router' ? ['router', 'firewall', 'switch'] : s.type === 'mini' ? ['tiny', 'mini', 'apple', 'thin', 'firewall'] : Object.keys(DEVICE_CATS);
+  let o = `<option value="">Medidas a mano</option>`;
+  for (const c of cats) {
+    const list = DEVICES.filter(d => d.cat === c);
+    if (!list.length) continue;
+    o += `<optgroup label="${esc(DEVICE_CATS[c].name)}">` + list.map(d => `<option value="${d.id}"${s.preset === d.id ? ' selected' : ''}>${esc(d.name)}</option>`).join('') + '</optgroup>';
+  }
+  const d = s.preset && deviceById(s.preset);
+  const src = d ? ` <a class="srclink" href="${d.src}" target="_blank" rel="noopener" title="Ficha con las medidas">fuente</a>` : '';
+  return `<select data-f="preset" aria-label="Equipo del catálogo" class="presetsel">${o}</select>${src}`;
+}
+function applyPreset(s, id) {
+  const d = deviceById(id);
+  if (!d) { s.preset = ''; return; }
+  const std = cfg.std === '19' ? 19 : 10;
+  const rot = fitIn(d, std) === 'girado';
+  s.preset = d.id; s.label = d.name;
+  s.dev = rot ? [d.d, d.w, d.h] : [d.w, d.d, d.h];
+  const need = Math.ceil(s.dev[1] + 40);
+  if (need > cfg.depth) toast(`${d.name} mide ${fmt(s.dev[1], s.dev[1] % 1 ? 1 : 0)} mm de fondo: sube el fondo del rack a ${need} mm o más.`);
+  else if (rot) toast(`${d.name} va girado 90° para que quepa a lo ancho.`);
+  else if (fitIn(d, std) !== 'si') toast(`${d.name} no cabe a lo ancho en un rack de ${std}″ con topes.`);
+}
+// ?equipo=<id> en la URL: añade una balda con ese equipo
+function presetFromUrl() {
+  let id = '';
+  try { id = new URLSearchParams(location.search).get('equipo') || ''; } catch (e) {}
+  const d = deviceById(id); if (!d) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  const type = DEVICE_CATS[d.cat].shelf;
+  const s = defaultShelf(type, 1);
+  if (!s.dev) s.dev = [d.w, d.d, d.h];
+  applyPreset(s, d.id);
+  const g = derive(cfg), span = shelfSpan(s, g);
+  // Si hay una balda del mismo tipo con medidas genéricas, se sustituye; si no, se busca hueco o se crece el rack
+  const same = cfg.shelves.find(x => x.type === type && (!x.preset || !hadSaved));
+  let u = freeShelfU(cfg, span, g);
+  if (same && (u === null || !hadSaved)) { cfg.shelves.splice(cfg.shelves.indexOf(same), 1); u = freeShelfU(cfg, span, g); }
+  if (u === null) { u = g.NU + 1; cfg.NU = g.NU + span; syncConfig(cfg); }
+  s.u = u; cfg.shelves.push(s);
+  toast(`Añadido ${d.name} en la U${u}.`);
 }
 
 // Miniatura del diseño de una tapa
@@ -284,8 +332,9 @@ function changed(sync) {
 async function initKernel() {
   try {
     const mod = await import('https://cdn.jsdelivr.net/npm/manifold-3d@3.3.2/manifold.js');
-    const bin = Uint8Array.from(atob(window.__MANIFOLD_WASM_B64), c => c.charCodeAt(0));
-    const wasm = await mod.default({ wasmBinary: bin });
+    const res = await fetch(new URL('manifold.wasm', document.baseURI));
+    if (!res.ok) throw new Error('wasm ' + res.status);
+    const wasm = await mod.default({ wasmBinary: new Uint8Array(await res.arrayBuffer()) });
     wasm.setup();
     return manifoldKernel(wasm);
   } catch (e) {
@@ -658,7 +707,7 @@ function renderEditor() {
   $('edTitle').textContent = panelLabel(p);
   $('edSize').textContent = `${fmt(Lw, 1)} × ${fmt(Lh, 1)} mm · vista desde fuera`;
   const tsel = $('edTpl');
-  tsel.innerHTML = '<option value="">Elegir plantilla…</option>' + Object.entries(TEMPLATES).filter(([k]) => k !== 'patch' || p.side === 'front' || p.side === 'rear').map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  tsel.innerHTML = '<option value="">Elegir plantilla…</option>' + Object.entries(TEMPLATES).filter(([k]) => !FRONT_ONLY.has(k) || p.side === 'front' || p.side === 'rear').map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   const Y = (y) => Lh - y;
   let ctx = `<rect x="0" y="0" width="${Lw}" height="${Lh}" class="pf"/>`;
   if (p.side === 'front' || p.side === 'rear') {
@@ -958,6 +1007,7 @@ $('fold').addEventListener('click', () => setFold($('fold').getAttribute('aria-e
 try { if (localStorage.getItem('rack-parts-folded') === '1') setFold(true); } catch (e) {}
 $('hint').textContent = HINT;
 initControls();
+presetFromUrl(); save();
 renderControls();
 applyTheme();
 resize();

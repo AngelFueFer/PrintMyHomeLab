@@ -1,11 +1,50 @@
-// Genera index.html (web autónoma) a partir de src/. Uso: npm install && npm run build
+// Genera la web estática completa (pily.es) en la raíz del repo.
+// Uso: npm install && npm run build
+//  - configurador/  app del rack (index.html + app.js + manifold.wasm)
+//  - index.html, equipos/, guia/, recomendaciones/, te-lo-monto/, 404.html
+//  - assets/, favicon.svg, sitemap.xml, robots.txt
 import fs from 'fs';
+import path from 'path';
+import { SITE, page } from './site/layout.mjs';
+import * as P from './site/pages.mjs';
+
+const OUT = process.argv[2] || '.';
+const write = (rel, data) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
+const toFile = (p) => p.endsWith('.html') ? p.slice(1) : p.slice(1) + 'index.html';
+
+// ---------------------------------------------------------------- configurador
 const strip = (f) => fs.readFileSync(f, 'utf8').replace(/^import .*$/mg, '').replace(/^export /mg, '');
 const app = fs.readFileSync('src/app.js', 'utf8');
 const imports = app.match(/^import .*$/mg).join('\n');
-const body = [imports, strip('src/geo.js'), strip('src/kernel.js'), strip('src/pipeline.js'), app.replace(/^import .*$/mg, '')].join('\n');
-const wasm = fs.readFileSync('node_modules/manifold-3d/manifold.wasm').toString('base64');
-const page = fs.readFileSync('src/template.html', 'utf8').replace('%%WASM%%', () => wasm).replace('%%APP%%', () => body);
-const html = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>\n</head>\n<body>\n${page}\n</body>\n</html>\n`;
-fs.writeFileSync(process.argv[2] || 'index.html', html);
-console.log('index.html', html.length, 'bytes');
+const js = [imports, strip('src/devices.js'), strip('src/geo.js'), strip('src/kernel.js'), strip('src/pipeline.js'), app.replace(/^import .*$/mg, '')].join('\n');
+write('configurador/app.js', js);
+fs.copyFileSync('node_modules/manifold-3d/manifold.wasm', path.join(OUT, 'configurador/manifold.wasm'));
+
+const tpl = fs.readFileSync('src/template.html', 'utf8');
+const css = tpl.match(/<style>([\s\S]*?)<\/style>/)[1];
+let markup = tpl.replace(/<style>[\s\S]*?<\/style>/, '')
+  .replace(/<script type="module">\s*%%APP%%\s*<\/script>/, '<script type="module" src="app.js"></script>')
+  .replace('<div class="editor"', P.CONFIG_INFO + '\n<div class="editor"');
+const pages = [{ path: '/configurador/', html: page({ path: '/configurador/', ...P.CONFIG_META, body: markup, css, app: true,
+  crumbs: null, extraHead: '<link rel="preload" href="manifold.wasm" as="fetch" type="application/wasm" crossorigin>' }) }];
+
+// ---------------------------------------------------------------- páginas
+pages.push(P.home(), P.devicesIndex(), ...P.devicePages(), P.guideRack10(), P.guide10vs19(), P.recommendations(), P.service(), P.notFound());
+for (const p of pages) write(toFile(p.path), p.html);
+
+// ---------------------------------------------------------------- estáticos
+write('assets/site.css', fs.readFileSync('site/site.css'));
+for (const f of fs.readdirSync('site/static')) {
+  const src = path.join('site/static', f);
+  write(f.startsWith('rack-') ? 'assets/' + f : f, fs.readFileSync(src));
+}
+write('.nojekyll', '');
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+const today = new Date().toISOString().slice(0, 10);
+const prio = (p) => p === '/' ? '1.0' : p === '/configurador/' ? '0.9' : p.split('/').length > 3 ? '0.5' : '0.8';
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.filter(p => !p.path.endsWith('.html')).map(p => `  <url><loc>${SITE.url}${p.path}</loc><lastmod>${today}</lastmod><priority>${prio(p.path)}</priority></url>`).join('\n')}
+</urlset>
+`);
+console.log(`${pages.length} páginas, configurador/app.js ${(js.length / 1024).toFixed(0)} KB`);

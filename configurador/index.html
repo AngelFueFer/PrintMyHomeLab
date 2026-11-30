@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Configurador de rack de 10″ y 19″ para imprimir en 3D (STL gratis) | pily.es</title>
+<meta name="description" content="Diseña online un rack de 10 o 19 pulgadas para tu home lab: 65 equipos con medidas reales, tapas con ventiladores, patch panel y pasacables. Descarga los STL partidos para tu impresora.">
+<link rel="canonical" href="https://pily.es/configurador/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0a3a35">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pily.es">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Configurador de rack de 10″ y 19″ para imprimir en 3D (STL gratis)">
+<meta property="og:description" content="Diseña online un rack de 10 o 19 pulgadas para tu home lab: 65 equipos con medidas reales, tapas con ventiladores, patch panel y pasacables. Descarga los STL partidos para tu impresora.">
+<meta property="og:url" content="https://pily.es/configurador/">
+<meta property="og:image" content="https://pily.es/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+/* Layout: banco de trabajo — columna de ajustes a la izquierda, visor 3D y lista de impresión a la derecha */
+.app-page { font-size: 14px; line-height: 1.45; }
+.app-page .site-head { position: relative; }
+* { box-sizing: border-box; }
+button, input, select { font: inherit; color: inherit; }
+.app { display: grid; grid-template-columns: 372px minmax(0, 1fr); height: calc(100vh - 61px); height: calc(100dvh - 61px); min-height: 560px; border-bottom: 1px solid var(--line); }
+.side { border-right: 1px solid var(--line); background: var(--panel); overflow-y: auto; min-height: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-block: 18px 32px; display: flex; flex-direction: column; gap: 22px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(260px, 1fr) minmax(0, 42%); min-width: 0; min-height: 0;
+  padding-right: max(0px, env(safe-area-inset-right, 0px)); }
+.brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; line-height: 1.2; }
+.presetsel { flex: 1; min-width: 0; padding: 4px 6px; }
+.srclink { font-size: 12px; }
+.app-info { padding: 56px 0 72px; }
+.app-info .wrap { max-width: 900px; }
+.brand { display: flex; flex-direction: column; gap: 4px; }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.dims { font-family: var(--font-mono); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; }
+.dims b { font-weight: 500; color: var(--accent); }
+section h2 { font-family: var(--font-display); font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+.field { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.field label { font-size: 13px; }
+.field small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; margin-top: -4px; }
+input[type=number], input[type=text], select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; min-width: 0; }
+input[type=number] { width: 78px; font-family: var(--font-mono); font-size: 13px; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--accent); grid-column: 1 / -1; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel-2); }
+.seg button { border: 0; background: transparent; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+.seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.btn { border: 1px solid var(--line); background: var(--panel-2); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.btn:disabled { opacity: .5; cursor: progress; }
+.icon { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--panel); border-radius: 5px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.icon:hover { color: var(--fg); border-color: var(--accent); }
+.icon:disabled { opacity: .35; cursor: default; }
+/* pila de módulos */
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.mod { border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); display: grid; grid-template-columns: 54px minmax(0, 1fr); overflow: hidden; }
+.mod .u { background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-right: 1px solid var(--line); padding: 6px 2px; text-align: center; }
+.mod .u span { font-size: 10.5px; color: var(--muted); }
+.mod .body { padding: 8px 10px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mod .top { display: flex; align-items: center; gap: 6px; }
+.mod .top strong { font-weight: 600; font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.mod .row label { display: inline-flex; align-items: center; gap: 5px; }
+.mod .row input[type=number] { width: 60px; padding: 3px 5px; }
+.mod .row input[type=text] { width: 100%; padding: 3px 6px; }
+.mod .free { color: var(--muted); }
+.addrow { display: flex; gap: 6px; }
+.addrow select { flex: 1; }
+.free-u { border: 1px dashed var(--line); border-radius: 7px; padding: 8px 10px; color: var(--muted); font-size: 12.5px; font-family: var(--font-mono); }
+.fantool { display: inline-flex; gap: 6px; align-items: center; }
+#fanBtn[aria-pressed=true] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+.viewer.placing { box-shadow: inset 0 0 0 2px var(--accent); }
+.viewer.placing .hint { color: var(--fg); background: var(--panel); padding: 4px 8px; border-radius: 5px; border: 1px solid var(--line); right: 12px; }
+.fanlist { display: flex; flex-direction: column; gap: 6px; }
+.fanrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12.5px; padding: 5px 6px 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); }
+.warns { display: flex; flex-direction: column; gap: 6px; }
+.warn { border-left: 3px solid var(--warn); background: var(--panel-2); padding: 7px 10px; font-size: 12.5px; border-radius: 0 5px 5px 0; }
+/* visor */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.toolbar .chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.toolbar .status { margin-left: auto; font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.toolbar .status { display: none !important; }
+.bar { width: 90px; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .15s; }
+.viewer { position: relative; background: var(--view); min-height: 0; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; max-width: 100%; touch-action: none; position: absolute; inset: 0; }
+.viewer .hint { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; color: var(--muted); pointer-events: none; }
+.viewer .sel { position: absolute; right: 12px; top: 10px; max-width: 60%; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 12.5px; }
+.viewer .sel b { font-family: var(--font-mono); font-weight: 500; }
+/* lista de piezas */
+.parts { border-top: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.parts .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.fold { border: 1px solid var(--line); background: var(--panel-2); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 6px; }
+.fold:hover { border-color: var(--accent); }
+.fold .chev { display: inline-block; transition: transform .15s; font-size: 13px; }
+.fold[aria-expanded=false] .chev { transform: rotate(-90deg); }
+.main.folded { grid-template-rows: auto minmax(260px, 1fr) auto; }
+.main.folded .tablewrap { display: none; }
+.parts .head .sum { font-size: 13px; color: var(--muted); flex: 1 1 300px; min-width: 0; }
+.parts .head .sum b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.parts .head .grow { display: none; }
+.tablewrap { overflow: auto; min-height: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; padding: 7px 10px; position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line); z-index: 1; }
+td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.grp td { background: var(--panel-2); font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: .03em; color: var(--muted); padding-top: 9px; }
+tr.piece { cursor: pointer; }
+tr.piece:hover td { background: var(--panel-2); }
+tr.piece.on td { background: var(--accent-soft); }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 8px; vertical-align: -1px; }
+.pill { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; font-family: var(--font-mono); }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.cut { color: var(--warn); }
+.sub { color: var(--muted); font-size: 12px; }
+.hwlist { padding: 10px 16px 16px; font-size: 12.5px; color: var(--muted); }
+.hwlist summary { cursor: pointer; color: var(--fg); font-weight: 600; font-size: 13px; }
+.hwlist ul { margin: 8px 0 0; padding-left: 18px; columns: 2; column-gap: 28px; }
+.hwlist li { break-inside: avoid; margin-bottom: 3px; }
+.hwlist li b { font-family: var(--font-mono); color: var(--fg); font-weight: 500; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 13px; z-index: 20; max-width: calc(100% - 32px); }
+.err { padding: 14px 16px; color: var(--bad); }
+.seg.wide { display: flex; } .seg.wide button { flex: 1; }
+.railinfo { font-size: 12.5px; margin-top: 10px; } .railinfo p { margin: 0 0 6px; }
+.links { margin: 0; padding-left: 18px; } .links li { margin-bottom: 4px; } .links a { color: var(--accent); }
+.plist { display: flex; flex-direction: column; gap: 12px; }
+.pgroup { display: flex; flex-direction: column; gap: 6px; }
+.pghead { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.pghead > span { flex: 1; text-align: right; font-weight: 400; color: var(--muted); font-size: 12px; font-family: var(--font-mono); }
+.pgbtn { border: 0; background: none; padding: 2px 0; cursor: pointer; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.pgbtn:hover { color: var(--accent); }
+.pgbtn .chev { display: inline-block; transition: transform .15s; font-size: 12px; color: var(--muted); }
+.pgbtn[aria-expanded=false] .chev { transform: rotate(-90deg); }
+.badtxt { color: var(--bad); font-weight: 400; }
+.pstrip { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); cursor: pointer; }
+.pstrip:hover { border-color: var(--accent); }
+.pstrip span { display: block; line-height: 0; }
+.pstrip span.bad svg .pf { stroke: var(--bad); }
+.pstrip svg { width: 110px; height: auto; }
+.pstrip svg .pc * { fill: var(--muted); stroke: none; }
+.pstrip svg .fanline { fill: none !important; stroke: var(--panel) !important; stroke-width: 2.5 !important; }
+.prow { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); padding: 6px 8px 6px 6px; }
+.prow.clash { border-color: var(--bad); }
+.prow .prev { display: grid; place-items: center; }
+.prow .pbody { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.prow .top { display: flex; gap: 6px; align-items: center; }
+.prow .top strong { flex: 1; font-size: 13px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .row, .mod .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.prow .row label { display: inline-flex; align-items: center; gap: 5px; }
+.prow .row input[type=number] { width: 52px; padding: 3px 5px; }
+.prow .row select { flex: 1; min-width: 120px; padding: 3px 5px; }
+.row.bad { color: var(--bad); }
+.btn.sm { padding: 3px 9px; font-size: 12.5px; }
+.icon.eye { color: var(--muted); flex: none; }
+.icon.eye.off { color: var(--bad); border-color: var(--bad); }
+.icon.eye.dim:not(.off) { opacity: .45; }
+.h2eye { display: flex; align-items: center; justify-content: space-between; }
+.h2eye .icon { text-transform: none; }
+svg .pf { fill: var(--panel); stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.prev svg .pc * { fill: var(--muted); stroke: none; }
+svg .pc .fanbg, .edcanvas .pc .shp .fanbg, .edcanvas .pc .shp.on .fanbg { fill: var(--panel) !important; fill-opacity: 1 !important; }
+.prev svg .fanline { fill: none !important; stroke: var(--panel) !important; stroke-width: 2.5 !important; }
+body.modal { overflow: hidden; }
+.editor { position: fixed; inset: 0; z-index: 30; background: rgba(10, 12, 15, .55); display: grid; place-items: center; padding: 16px; }
+.editor[hidden] { display: none; }
+.edwin { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; width: min(1180px, 100%); height: min(780px, 100%); display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+.edtop { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.edtop > div:first-child { flex: 1 1 200px; min-width: 0; }
+.edtop h2 { font-family: var(--font-display); font-size: 18px; margin: 0; }
+.edadd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.edbody { display: grid; grid-template-columns: minmax(0, 1fr) 260px; min-height: 0; }
+.edcanvas { background: var(--view); min-height: 0; padding: 12px; display: flex; }
+.edcanvas.drop { box-shadow: inset 0 0 0 3px var(--accent); }
+.edcanvas svg { width: 100%; height: 100%; touch-action: none; user-select: none; }
+.edcanvas .zone { fill: var(--line); opacity: .7; }
+.edcanvas .hole { fill: var(--view); stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.edcanvas .safe { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.edcanvas .lbl { font: 9px var(--font-mono); fill: var(--muted); text-anchor: middle; }
+.edcanvas .pc .shp { cursor: grab; }
+.edcanvas .pc .shp * { fill: var(--fg); fill-opacity: .82; }
+.edcanvas .pc .shp .fanring { fill: var(--fg); }
+.edcanvas .pc .shp .fanline { fill: none; stroke: var(--view); stroke-width: 2.4; }
+.edcanvas .pc .shp .hit { fill: transparent; fill-opacity: 0; stroke: none; }
+.edcanvas .pc .shp:hover .hit { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.edcanvas .pc .shp.on * { fill: var(--accent); }
+.edcanvas .pc .shp.on .fanline { fill: none; stroke: var(--view); }
+.edcanvas .pc .shp.on .hit { fill: transparent; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.edprops { border-left: 1px solid var(--line); padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.edprops .edhead { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
+.edprops label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+.edprops .edbtns { display: flex; gap: 8px; margin-top: 6px; }
+.edprops p { margin: 0; }
+@media (max-width: 760px) {
+  .editor { padding: 0; }
+  .edwin { border-radius: 0; height: 100%; }
+  .edbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 1fr) auto; }
+  .edprops { border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .main { order: -1; grid-template-rows: auto 58vh auto; padding-left: 0; }
+  .side { border-right: 0; border-top: 1px solid var(--line); overflow: visible; padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .toolbar, .parts .head { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .tablewrap { max-height: 60vh; }
+  .hwlist ul { columns: 1; }
+  .viewer .sel { max-width: calc(100% - 24px); }
+}
+@media (prefers-reduced-motion: reduce) { .bar i, .fold .chev, .pgbtn .chev { transition: none; } }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Configurador de rack para home lab","url":"https://pily.es/configurador/","applicationCategory":"DesignApplication","operatingSystem":"Cualquiera (navegador)","inLanguage":"es","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"pily.es","url":"https://pily.es/","logo":"https://pily.es/apple-touch-icon.png"}}</script>
+<link rel="preload" href="manifold.wasm" as="fetch" type="application/wasm" crossorigin>
+</head>
+<body class="app-page">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="pily.es, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="2" width="26" height="28" rx="6" fill="var(--deep)"/><rect x="7" y="7" width="18" height="5" rx="1.5" fill="#7fffd4"/><rect x="7" y="14" width="18" height="5" rx="1.5" fill="#43e0bf"/><rect x="7" y="21" width="18" height="5" rx="1.5" fill="#1aa894"/><circle cx="22" cy="9.5" r="1" fill="#0a3a35"/><circle cx="22" cy="16.5" r="1" fill="#0a3a35"/></svg><span class="wm">pily<b>.es</b></span></a>
+    <nav class="nav" aria-label="Principal"><a href="../configurador/" aria-current="page">Configurador</a><a href="../equipos/">Equipos</a><a href="../guia/rack-10-pulgadas-impreso-3d/">Guía</a><a href="../recomendaciones/">Qué compro</a><a class="cta" href="../te-lo-monto/">Te lo monto</a></nav>
+    <details class="menu"><summary>Menú</summary><div class="menu-list"><a href="../configurador/" aria-current="page">Configurador</a><a href="../equipos/">Equipos</a><a href="../guia/rack-10-pulgadas-impreso-3d/">Guía</a><a href="../recomendaciones/">Qué compro</a><a href="../te-lo-monto/">Te lo monto</a></div></details>
+  </div>
+</header>
+<main id="contenido">
+
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <h1>Configurador de rack para home lab</h1>
+      <p>Elige los raíles, pon las tapas con su diseño y coloca cada equipo en su balda: hay más de 60 modelos con sus medidas reales. Descarga los STL ya partidos para tu impresora.</p>
+    </div>
+    <div class="dims" id="dims"></div>
+
+    <section>
+      <h2>Rack</h2>
+      <div class="field"><label>Estándar</label>
+        <div class="seg" id="std"><button type="button" data-v="10" aria-pressed="true">10″</button><button type="button" data-v="19" aria-pressed="false">19″</button></div>
+      </div>
+      <div class="field"><label for="NU">Alto (U)</label><input type="number" id="NU" min="1" max="42" step="1"></div>
+      <div class="field"><label for="depth">Fondo (mm)</label><input type="number" id="depth" min="180" max="450" step="5">
+        <input type="range" id="depthR" min="180" max="450" step="5" aria-label="Fondo">
+      </div>
+      <div class="field"><label for="wall">Grosor de laterales (mm)</label><input type="number" id="wall" min="2.4" max="5" step="0.2"></div>
+      <div class="field"><label for="faceT">Grosor de tapas frontales (mm)</label><input type="number" id="faceT" min="3" max="6" step="0.5"></div>
+    </section>
+
+    <section>
+      <h2>Raíles de esquina</h2>
+      <div class="seg wide" id="rails"><button type="button" data-v="metal" aria-pressed="true">Metálicos</button><button type="button" data-v="print" aria-pressed="false">Impresos</button></div>
+      <div class="railinfo" id="railInfo"></div>
+    </section>
+
+    <section>
+      <h2>Tapas</h2>
+      <div class="plist" id="panelList"></div>
+      <div class="addrow" style="margin-top:10px">
+        <select id="addSide" aria-label="Lado de la tapa"></select>
+        <button type="button" class="btn" id="addPanel">Añadir tapa</button>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="h2eye">Baldas, de arriba abajo<span id="shelvesEye"></span></h2>
+      <div class="stack" id="shelfList"></div>
+      <div class="addrow" style="margin-top:10px">
+        <select id="addShelfType" aria-label="Tipo de balda"></select>
+        <button type="button" class="btn" id="addShelf">Añadir balda</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Impresora</h2>
+      <div class="field"><label for="preset">Modelo</label><select id="preset"></select></div>
+      <div class="field"><label>Cama X × Y × Z (mm)</label>
+        <span style="display:flex;gap:4px"><input type="number" id="bedX" min="120" max="600" aria-label="Cama X"><input type="number" id="bedY" min="120" max="600" aria-label="Cama Y"><input type="number" id="bedZ" min="100" max="600" aria-label="Cama Z"></span>
+        <small>Las piezas más grandes que la cama se parten solas con colas de milano. Pega las uniones con cianoacrilato o epoxi.</small>
+      </div>
+      <div class="field"><label for="bedM">Margen al borde de la cama (mm)</label><input type="number" id="bedM" min="0" max="20" step="1">
+        <small id="bedEff"></small></div>
+    </section>
+
+    <section>
+      <button type="button" class="btn" id="reset">Volver al diseño inicial</button>
+    </section>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="seg" id="view">
+        <button type="button" data-v="asm" aria-pressed="true">Montaje</button>
+        <button type="button" data-v="exp" aria-pressed="false">Despiece</button>
+        <button type="button" data-v="bed" aria-pressed="false">En la cama</button>
+      </div>
+      <span class="fantool"><button type="button" class="btn" id="fanBtn" aria-pressed="false">＋ Ventilador</button>
+        <select id="fanSize" aria-label="Tamaño del ventilador"><option value="40">40 mm</option><option value="60">60 mm</option><option value="80" selected>80 mm</option><option value="92">92 mm</option><option value="120">120 mm</option><option value="140">140 mm</option></select></span>
+      <label class="chk"><input type="checkbox" id="showDevices"> Equipos</label>
+      <label class="chk"><input type="checkbox" id="showRails"> Raíles</label>
+    </div>
+    <div class="viewer" id="viewer">
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="parts">
+      <div class="head">
+        <button type="button" class="fold" id="fold" aria-expanded="true" aria-controls="tablewrap" title="Plegar o desplegar la lista de piezas"><span class="chev" aria-hidden="true">▾</span> Piezas</button>
+        <div class="sum" id="sum">Preparando piezas…</div>
+        <span class="grow"></span>
+        <button type="button" class="btn" id="dlSel" disabled>Descargar seleccionada</button>
+        <button type="button" class="btn primary" id="dlAll" disabled>Descargar todo (.zip)</button>
+      </div>
+      <div class="tablewrap" id="tablewrap">
+        <table><thead><tr><th>Pieza</th><th class="num">Cant.</th><th class="num">En la cama (mm)</th><th>Cama</th><th class="num">≈ g</th></tr></thead><tbody id="tbody"></tbody></table>
+        <details class="hwlist" id="hw"><summary>Tornillería y material aparte</summary><ul id="hwul"></ul></details>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="app-info"><div class="wrap">
+<h2>Cómo usar el configurador de rack</h2>
+<ol class="steps" style="margin-top:20px">
+<li><h3>Rack</h3><p class="muted">Elige 10″ o 19″, la altura en U y el fondo. Raíles metálicos o impresos.</p></li>
+<li><h3>Baldas</h3><p class="muted">Añade una balda y escoge tu equipo en la lista: 65 modelos con medidas reales.</p></li>
+<li><h3>Tapas</h3><p class="muted">Pulsa «Diseñar» o haz doble clic en una tapa del 3D para poner ventiladores, rejillas, keystones o tu DXF.</p></li>
+<li><h3>Descarga</h3><p class="muted">Elige tu impresora y descarga el ZIP con todos los STL y la tornillería.</p></li>
+</ol>
+<p class="muted" style="margin-top:24px">Todo se calcula en tu navegador con <a href="https://github.com/elalish/manifold" rel="noopener">Manifold</a> y <a href="https://threejs.org/" rel="noopener">three.js</a>; tu diseño se guarda en este navegador. ¿Dudas con la impresión o el montaje? Lee la <a href="../guia/rack-10-pulgadas-impreso-3d/">guía paso a paso</a> o mira <a href="../equipos/">las medidas de los equipos</a>.</p>
+</div></section>
+<div class="editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="edwin">
+    <div class="edtop">
+      <div><h2 id="edTitle">Tapa</h2><div class="sub" id="edSize"></div></div>
+      <select id="edTpl" aria-label="Plantilla"></select>
+      <button type="button" class="btn" id="edImport">Importar DXF / SVG</button>
+      <input type="file" id="edFile" accept=".dxf,.svg,image/svg+xml" hidden>
+      <button type="button" class="btn" id="edExport">Plantilla CAD</button>
+      <button type="button" class="btn" id="edClear">Dejar lisa</button>
+      <button type="button" class="btn primary" id="edDone">Listo</button>
+    </div>
+    <div class="edadd" id="edAdd">
+      <span class="sub">Añadir:</span>
+      <button type="button" class="btn sm" data-t="fan">Ventilador</button>
+      <button type="button" class="btn sm" data-t="circle">Agujero</button>
+      <button type="button" class="btn sm" data-t="rect">Rectángulo</button>
+      <button type="button" class="btn sm" data-t="slot">Ranura</button>
+      <button type="button" class="btn sm" data-t="slots">Ranuras</button>
+      <button type="button" class="btn sm" data-t="hex">Panal</button>
+      <button type="button" class="btn sm" data-t="holes">Rejilla</button>
+      <button type="button" class="btn sm" data-t="keystone">Keystone</button>
+    </div>
+    <div class="edbody">
+      <div class="edcanvas"><svg id="edSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+      <div class="edprops" id="edProps"></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }</script>
+<script type="module" src="app.js"></script>
+
+</main>
+
+</body>
+</html>

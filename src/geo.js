@@ -17,7 +17,13 @@ export const TEMPLATES = {
   vent_ranuras: 'Ventilador + ranuras',
   ventana: 'Ventana / paso de cables',
   patch: 'Patch panel (keystone)',
+  patch2: 'Patch panel doble fila (2U o más)',
+  patch_cepillo: 'Patch panel + pasacables',
+  cepillo: 'Pasacables de cepillo',
+  vent_doble: 'Dos ventiladores',
 };
+// Plantillas que solo tienen sentido en frontal y trasera
+export const FRONT_ONLY = new Set(['patch', 'patch2', 'patch_cepillo', 'cepillo']);
 
 export const SHAPE_TYPES = {
   fan: 'Ventilador', circle: 'Agujero redondo', rect: 'Rectángulo', slot: 'Ranura',
@@ -27,7 +33,8 @@ export const SHAPE_TYPES = {
 export const SHELF_TYPES = {
   bandeja: { name: 'Bandeja genérica', short: 'Bandeja' },
   mini: { name: 'Mini PC con topes', short: 'Mini PC' },
-  router: { name: 'Router / switch', short: 'Router' },
+  router: { name: 'Router / firewall', short: 'Router' },
+  switch: { name: 'Switch de red', short: 'Switch' },
   discos: { name: 'Discos 3,5″ y 2,5″', short: 'Discos' },
   placa: { name: 'Placa base vertical + fuente SFX', short: 'Placa base' },
 };
@@ -43,6 +50,7 @@ export function defaultShelf(type, u) {
   if (type === 'bandeja') Object.assign(s, { dev: [150, 150, 40], label: 'Equipo' });
   if (type === 'mini') Object.assign(s, { dev: [177, 175, 34], label: 'Mini PC' });
   if (type === 'router') Object.assign(s, { dev: [220, 160, 40], label: 'Router' });
+  if (type === 'switch') Object.assign(s, { dev: [158, 101, 25], label: 'TP-Link TL-SG108E', preset: 'tp-link-tl-sg108e' });
   if (type === 'discos') Object.assign(s, { hdd: 3, ssd: 2 });
   if (type === 'placa') Object.assign(s, { ssd: 4 });
   return s;
@@ -55,8 +63,8 @@ export function defaultConfig() {
     showDevices: true, showRails: true,
     shelves: [
       defaultShelf('discos', 1), defaultShelf('placa', 4),
-      { ...defaultShelf('mini', 10), label: 'HP EliteDesk 800 Mini' },
-      { ...defaultShelf('router', 12), label: 'Router Digi' },
+      { ...defaultShelf('mini', 10), label: 'HP EliteDesk 800 G4 Mini', preset: 'hp-elitedesk-800-g4-mini' },
+      { ...defaultShelf('router', 12), label: 'Router de la operadora' },
     ],
     panels: [],
   };
@@ -150,7 +158,28 @@ export function templateShapes(tpl, p, g) {
       return out;
     }
     case 'ventana': return [{ t: 'rect', x: cx, y: cy, w: r05(w - 10), h: r05(Math.max(6, h - 6)), r: 4 }];
-    case 'patch': { const n = Math.max(1, Math.min(8, Math.floor((w - 10) / 25))); return h >= 18 ? [{ t: 'keystone', x: cx, y: cy, n }] : []; }
+    case 'patch': { const n = Math.max(1, Math.min(16, Math.floor((w - 10) / 25))); return h >= 18 ? [{ t: 'keystone', x: cx, y: cy, n }] : []; }
+    case 'patch2': {
+      const n = Math.max(1, Math.min(16, Math.floor((w - 10) / 25)));
+      if (h < 46) return templateShapes('patch', p, g);
+      return [{ t: 'keystone', x: cx, y: r05(cy + 13), n }, { t: 'keystone', x: cx, y: r05(cy - 13), n }];
+    }
+    case 'cepillo': return h >= 14 ? [{ t: 'slot', x: cx, y: cy, w: r05(w - 16), h: Math.min(14, r05(h - 4)) }] : [];
+    case 'patch_cepillo': {
+      if (h < 18) return templateShapes('cepillo', p, g);
+      const n = Math.max(1, Math.min(8, Math.floor((w * 0.55 - 6) / 25)));
+      const kw = (n - 1) * 25 + 15, kx = r05(a0 + 4 + kw / 2);
+      const sw = a1 - (kx + kw / 2 + 12) - 4;
+      const out = [{ t: 'keystone', x: kx, y: cy, n }];
+      if (sw > 20) out.push({ t: 'slot', x: r05(a1 - 4 - sw / 2), y: cy, w: r05(sw), h: Math.min(14, r05(h - 4)) });
+      return out;
+    }
+    case 'vent_doble': {
+      const s = fitFan(Math.min(w / 2 - 4, h));
+      if (!s) return templateShapes('ventilador', p, g);
+      const dx = r05(Math.min(w / 4, s / 2 + 6));
+      return [{ t: 'fan', x: r05(cx - dx), y: cy, s }, { t: 'fan', x: r05(cx + dx), y: cy, s }];
+    }
     default: return [];
   }
 }
@@ -288,6 +317,13 @@ export function firstFree(cfg, side) {
   const used = new Array(g.NU + 2).fill(false);
   for (const p of cfg.panels || []) if (p.side === side) for (let u = p.u0; u < p.u0 + p.nu; u++) used[u] = true;
   for (let u = 1; u <= g.NU; u++) if (!used[u]) { let n = 0; while (u + n <= g.NU && !used[u + n] && n < 3) n++; return { u0: u, nu: n }; }
+  return null;
+}
+// Primera U libre donde cabe una balda de `span` U (o null si no hay hueco)
+export function freeShelfU(cfg, span, g = derive(cfg)) {
+  const used = new Array(g.NU + 2).fill(false);
+  for (const s of cfg.shelves || []) for (let u = s.u; u < s.u + shelfSpan(s, g); u++) used[u] = true;
+  for (let u = 1; u + span - 1 <= g.NU; u++) { let ok = true; for (let k = 0; k < span; k++) if (used[u + k]) ok = false; if (ok) return u; }
   return null;
 }
 export function shelfSpan(s, g) {
@@ -558,7 +594,7 @@ export function wallSegments(cfg, g) {
 //  Lista de piezas
 // ------------------------------------------------------------------
 //  Cada pieza: { id, name, group, color, sig, build(K) -> solid, print, plane, inst: [{t, s}], panelId?, explode }
-export const COLORS = { frame: '#e0782c', panel: '#f3b27a', side: '#e9893c', tray: '#e9893c', acc: '#c65f1a', rail: '#d06a24' };
+export const COLORS = { frame: '#178f80', panel: '#8fe3d3', side: '#3dbfac', tray: '#3dbfac', acc: '#0e6f64', rail: '#25a593' };
 
 export function panelLabel(p) {
   if (p.side === 'top') return SIDES.top;
@@ -643,7 +679,7 @@ export function buildPartList(cfg) {
     const lip = s.type === 'placa' ? 10 : 15;
     P.push({ id: `${key}_bandeja`, name: 'Bandeja', group: grp, color: COLORS.tray, sig: `tray|${gsig}|${lip}`,
       build: K => tray(K, g, lip), print: [0, 0, 0], plane: ['x', 'y'], inst: [{ t: [0, 0, z] }], shelfId: s.id });
-    if ((s.type === 'mini' || s.type === 'bandeja') && s.dev) {
+    if ((s.type === 'mini' || s.type === 'bandeja' || s.type === 'switch') && s.dev) {
       const y0 = Math.max(10, Math.min(30, D - s.dev[1] - 12));
       P.push({ id: `${key}_topes`, name: `Topes para ${s.label || 'equipo'}`, group: grp, color: COLORS.acc,
         sig: `stops|${gsig}|${s.dev.join('x')}|${y0}`, build: K => stops(K, g, s.dev, y0), print: [0, 0, 0], plane: null,
@@ -668,8 +704,8 @@ export function mockups(cfg, g) {
     const n0 = out.length;
     const z = g.uz(s.u) + g.TRAY_Z + 3;
     if (s.dev) {
-      const y0 = s.type === 'router' ? Math.max(10, Math.min(50, g.D - s.dev[1] - 12)) : Math.max(10, Math.min(30, g.D - s.dev[1] - 12));
-      const col = s.type === 'router' ? '#eeeeec' : s.type === 'mini' ? '#3b3e44' : '#6c7a89';
+      const y0 = (s.type === 'router' || s.type === 'switch') ? Math.max(10, Math.min(50, g.D - s.dev[1] - 12)) : Math.max(10, Math.min(30, g.D - s.dev[1] - 12));
+      const col = s.type === 'router' ? '#eeeeec' : s.type === 'switch' ? '#2c3e50' : s.type === 'mini' ? '#3b3e44' : '#6c7a89';
       out.push([(g.W - s.dev[0]) / 2, y0, z, ...s.dev, col, s.label]);
     }
     if (s.type === 'discos') {
