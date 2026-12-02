@@ -1,7 +1,7 @@
 // Plantilla común de todas las páginas: <head> con SEO, cabecera, pie
 export const SITE = {
   url: 'https://pily.es',            // dominio canónico (sin barra final)
-  name: 'pily.es',
+  name: 'pily',                     // marca visible (el dominio sigue siendo pily.es)
   tagline: 'Home lab en rack de 10″ impreso en 3D',
   author: 'Ángel',                  // nombre que firma guías y recomendaciones
   locale: 'es_ES',
@@ -85,7 +85,7 @@ ${extraHead}
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="site-head">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="${SITE.name}, inicio">${LOGO}<span class="wm">pily<b>.es</b></span></a>
+    <a class="logo" href="/" aria-label="${SITE.name}, inicio">${LOGO}<span class="wm">pily</span></a>
     <nav class="nav" aria-label="Principal">${nav}<a class="cta" href="/te-lo-monto/">Te lo monto</a></nav>
     <details class="menu"><summary>Menú</summary><div class="menu-list">${nav}<a href="/te-lo-monto/">Te lo monto</a></div></details>
   </div>
@@ -110,8 +110,8 @@ function footer() {
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="logo" href="/">${LOGO}<span class="wm">pily<b>.es</b></span></a>
-        <p class="muted" style="margin-top:12px;max-width:36ch">Home lab en casa con un rack de 10″ impreso en 3D: diseña el tuyo, sigue la guía o deja que te lo monte.</p>
+        <a class="logo" href="/">${LOGO}<span class="wm">pily</span></a>
+        <p class="muted" style="margin-top:12px;max-width:36ch">Home lab en casa con un rack de 10″ impreso en 3D: diseña el tuyo${ifShown('/guia/', ', sigue la guía')} o deja que te lo monte.</p>
       </div>
       <div><h4>Herramientas</h4><ul>
         <li><a href="/configurador/">Configurador de rack</a></li>

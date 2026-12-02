@@ -42,99 +42,25 @@ const HOME_FAQ = [
 ];
 
 export function home() {
-  const pop = POPULAR.map(id => DEVICES.find(d => d.id === id)).filter(Boolean);
-  const nComp = DEVICES.filter(d => !['switch', 'router'].includes(d.cat)).length;
+  // Portada minimalista: una idea, dos botones y el rack en 3D
   const body = `
-<section class="hero on-grad">
+<section class="mini-hero">
   <div class="wrap">
-    <div class="app-icon">${ICON_BIG}</div>
-    <h1>Tu home lab en un rack de 10″ impreso en 3D</h1>
-    <p class="lead">Diseña un mini rack a la medida de tus equipos, descarga los STL ya partidos para tu impresora y móntalo en una tarde. O deja que te lo monte yo.</p>
-    <div class="btns"><a class="btn-l" href="/configurador/">Diseñar mi rack</a><a class="btn-l" href="/te-lo-monto/">Que me lo monten</a></div>
-    <div class="facts"><div><b>${DEVICES.length}</b>equipos con medidas reales</div><div><b>10″ y 19″</b>de 1 a 42 U</div><div><b>STL</b>partidos para tu cama</div></div>
+    <h1>Tu home lab en un rack impreso en 3D</h1>
+    <p class="lead">Diseña un rack de 10″ a la medida de tus equipos y descarga los STL. O deja que te lo monte yo.</p>
+    <div class="btns"><a class="btn-l primary" href="/configurador/">Diseñar mi rack</a><a class="btn-l" href="/te-lo-monto/">Que me lo monten</a></div>
   </div>
 </section>
-
-<section class="section">
-  <div class="wrap showcase">
+<section class="mini-shot">
+  <div class="wrap">
     <div class="shot"><img src="/assets/rack-3d.webp" width="1200" height="1020" alt="Rack de 10 pulgadas de 14U con mini PC, discos, placa base y router, visto en 3D en el configurador" fetchpriority="high"></div>
-    <div>
-      <span class="eyebrow">El configurador</span>
-      <h2>Así es tu rack antes de imprimirlo</h2>
-      <p class="lead">Lo ves en 3D, lo giras, lo despiezas y ves cómo queda cada pieza en la cama de tu impresora. Cuando te guste, descargas un ZIP con todos los STL.</p>
-      <ul class="muted" style="padding-left:20px;margin:0 0 24px">
-        <li>Raíles metálicos o impresos</li><li>Ventiladores, rejillas, patch panel y pasacables</li><li>Piezas grandes partidas con colas de milano</li><li>Lista de tornillos y gramos de filamento</li>
-      </ul>
-      <a class="btn-l primary" href="/configurador/">Abrir el configurador</a>
-    </div>
-  </div>
-</section>
-
-<section class="section alt">
-  <div class="wrap">
-    <span class="eyebrow">Cómo funciona</span>
-    <h2>De la estantería desordenada a un rack en cuatro pasos</h2>
-    <ol class="steps" style="margin-top:28px">
-      <li><h3>Elige el tamaño</h3><p class="muted">10″ o 19″, de 1 a 42 U de alto y el fondo que necesites. Con raíles metálicos o impresos.</p></li>
-      <li><h3>Coloca tus equipos</h3><p class="muted">Escoge tu mini PC, switch, NAS o Raspberry Pi del catálogo y el configurador le pone una balda con topes a su medida.</p></li>
-      <li><h3>Diseña las tapas</h3><p class="muted">Ventiladores de 40 a 140 mm, rejillas, patch panel con keystones, pasacables de cepillo o tu propio DXF/SVG.</p></li>
-      <li><h3>Imprime y monta</h3><p class="muted">Descarga un ZIP con los STL orientados y partidos para tu cama, más la lista de tornillos.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <span class="eyebrow">Por qué 10 pulgadas</span>
-    <h2>Un rack pequeño para un home lab de verdad</h2>
-    <div class="grid g3" style="margin-top:28px">
-      <div class="card"><div class="ico">${ICON.rack}</div><h3>Cabe en una estantería</h3><p class="muted">254 mm de ancho. Un rack de 14U mide unos 65 cm de alto: lo pones en el salón, en el despacho o en un armario.</p></div>
-      <div class="card"><div class="ico">${ICON.box}</div><h3>Hecho para mini PC</h3><p class="muted">Los mini PC de 1 litro (Lenovo Tiny, HP Mini, Dell Micro) entran tumbados con sitio de sobra para los cables.</p></div>
-      <div class="card"><div class="ico">${ICON.fan}</div><h3>Ventilación a tu gusto</h3><p class="muted">Pon ventiladores donde hagan falta y rejillas en el resto. El aire entra por delante y sale por detrás.</p></div>
-      <div class="card"><div class="ico">${ICON.plug}</div><h3>Cables ordenados</h3><p class="muted">Patch panel con keystones, pasacables de cepillo y huecos traseros para que cada cable tenga su sitio.</p></div>
-      <div class="card"><div class="ico">${ICON.euro}</div><h3>Barato</h3><p class="muted">Pagas el filamento y la tornillería. El configurador te dice cuántos gramos y tornillos necesitas.</p></div>
-      <div class="card"><div class="ico">${ICON.print}</div><h3>Modular</h3><p class="muted">Cada tapa y cada balda es una pieza. Cambias de equipo, reimprimes una bandeja y listo.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="section alt">
-  <div class="wrap">
-    <span class="eyebrow">Equipos</span>
-    <h2>¿Cabe tu equipo? Medidas reales de ${nComp} ordenadores y ${DEVICES.length - nComp} switches y routers</h2>
-    <p class="lead">Cada medida sale de la ficha del fabricante o de una review que la publica, con su enlace. Estos son los más habituales en un home lab:</p>
-    <div class="tablebox" style="margin-top:22px"><table class="data">${TABLE_HEAD}<tbody>${deviceRows(pop)}</tbody></table></div>
-    <p style="margin-top:18px"><a class="btn-l" href="/equipos/">Ver los ${DEVICES.length} equipos</a></p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <span class="eyebrow">Dos caminos</span>
-    <h2>Hazlo tú o encárgamelo</h2>
-    <div class="paths" style="margin-top:28px">
-      <div class="path"><h3>Hazlo tú mismo</h3><p class="muted">Todo lo necesario para hacerlo en casa, gratis:</p>
-        <ul><li>Configurador con descarga de STL</li>${ifShown('/guia/', '<li>Guía paso a paso: impresión, montaje y cableado</li>')}${ifShown('/recomendaciones/', '<li>Qué comprar y por qué</li>')}<li>Medidas reales de ${DEVICES.length} equipos</li></ul>
-        <div class="btns"><a class="btn-l primary" href="/guia/rack-10-pulgadas-impreso-3d/">Leer la guía</a><a class="btn-l" href="/configurador/">Abrir el configurador</a></div></div>
-      <div class="path dark"><h3>Te lo monto</h3><p class="muted">Me cuentas qué equipos tienes y te entrego el rack terminado:</p>
-        <ul><li>Diseño a medida de tus equipos</li><li>Impresión en PETG o ASA</li><li>Montaje, cableado y ventilación</li></ul>
-        <div class="btns"><a class="btn-l" href="/te-lo-monto/">Ver cómo funciona</a></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section alt">
-  <div class="wrap" style="max-width:860px">
-    <span class="eyebrow">Preguntas frecuentes</span>
-    <h2>Lo que más se pregunta</h2>
-    <div style="margin-top:24px">${faqHtml(HOME_FAQ)}</div>
+    <p class="mini-facts"><a href="/equipos/">${DEVICES.length} equipos con medidas reales</a><span>10″ y 19″</span><span>Gratis y sin registro</span></p>
   </div>
 </section>`;
-  return { path: '/', html: page({ path: '/', title: 'Rack de 10″ impreso en 3D para tu home lab · Configurador gratis | pily.es',
+  return { path: '/', html: page({ path: '/', title: 'Rack de 10″ impreso en 3D para tu home lab · Configurador gratis | pily',
     description: `Diseña un rack de 10 o 19 pulgadas impreso en 3D para tu home lab: ${DEVICES.length} mini PC, NAS y switches con medidas reales, tapas con ventiladores y patch panel, y STL partidos para tu impresora.`,
     body, jsonld: [
       { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'es', description: SITE.tagline, publisher: ORG },
-      faqLd(HOME_FAQ),
     ] }) };
 }
 
