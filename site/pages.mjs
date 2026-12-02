@@ -336,7 +336,7 @@ export function service() {
 <h2>Qué incluye</h2>
 <div class="grid g3" style="margin-top:22px">
 <div class="card"><div class="ico">${ICON.rack}</div><h3>Diseño a medida</h3><p class="muted">Una balda para cada equipo, tapas con la ventilación que necesita y hueco para crecer.</p></div>
-<div class="card"><div class="ico">${ICON.print}</div><h3>Impresión</h3><p class="muted">En PETG o ASA, con los ajustes de la guía y raíles metálicos o impresos.</p></div>
+<div class="card"><div class="ico">${ICON.print}</div><h3>Impresión</h3><p class="muted">En PETG o ASA, con los ajustes ${isHidden('/guia/') ? 'probados' : 'de la guía'} y raíles metálicos o impresos.</p></div>
 <div class="card"><div class="ico">${ICON.plug}</div><h3>Montaje y cableado</h3><p class="muted">Insertos, tornillería, patch panel, latiguillos cortos y ventiladores conectados.</p></div>
 </div>
 <h2 style="margin-top:56px">Cómo funciona</h2>
