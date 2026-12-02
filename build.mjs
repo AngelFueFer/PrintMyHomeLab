@@ -5,7 +5,7 @@
 //  - assets/, favicon.svg, sitemap.xml, robots.txt
 import fs from 'fs';
 import path from 'path';
-import { SITE, page } from './site/layout.mjs';
+import { SITE, page, isHidden } from './site/layout.mjs';
 import * as P from './site/pages.mjs';
 
 const OUT = process.argv[2] || 'dist';
@@ -32,7 +32,8 @@ const pages = [{ path: '/configurador/', html: page({ path: '/configurador/', ..
   crumbs: null, extraHead: '<link rel="preload" href="manifold.wasm" as="fetch" type="application/wasm" crossorigin>' }) }];
 
 // ---------------------------------------------------------------- páginas
-pages.push(P.home(), P.devicesIndex(), ...P.devicePages(), P.guideRack10(), P.guide10vs19(), P.recommendations(), P.service(), P.notFound());
+pages.push(...[P.home(), P.devicesIndex(), ...P.devicePages(), P.guideRack10(), P.guide10vs19(), P.recommendations(), P.service(), P.notFound()]
+  .filter(p => !isHidden(p.path)));   // secciones ocultas en SITE.hidden: no se publican
 for (const p of pages) write(toFile(p.path), p.html);
 
 // ---------------------------------------------------------------- estáticos

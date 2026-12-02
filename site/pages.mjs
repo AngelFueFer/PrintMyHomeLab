@@ -1,5 +1,5 @@
 // Contenido de las páginas estáticas de pily.es
-import { SITE, esc, abs, page, contactHref, ICON_BIG } from './layout.mjs';
+import { SITE, esc, abs, page, contactHref, ICON_BIG, isHidden, ifShown } from './layout.mjs';
 import { DEVICES, DEVICE_CATS, fitIn, uFor, MAX_W_STOPS } from '../src/devices.js';
 
 const ICON = {
@@ -114,7 +114,7 @@ export function home() {
     <h2>Hazlo tú o encárgamelo</h2>
     <div class="paths" style="margin-top:28px">
       <div class="path"><h3>Hazlo tú mismo</h3><p class="muted">Todo lo necesario para hacerlo en casa, gratis:</p>
-        <ul><li>Configurador con descarga de STL</li><li>Guía paso a paso: impresión, montaje y cableado</li><li>Qué comprar y por qué</li></ul>
+        <ul><li>Configurador con descarga de STL</li>${ifShown('/guia/', '<li>Guía paso a paso: impresión, montaje y cableado</li>')}${ifShown('/recomendaciones/', '<li>Qué comprar y por qué</li>')}<li>Medidas reales de ${DEVICES.length} equipos</li></ul>
         <div class="btns"><a class="btn-l primary" href="/guia/rack-10-pulgadas-impreso-3d/">Leer la guía</a><a class="btn-l" href="/configurador/">Abrir el configurador</a></div></div>
       <div class="path dark"><h3>Te lo monto</h3><p class="muted">Me cuentas qué equipos tienes y te entrego el rack terminado:</p>
         <ul><li>Diseño a medida de tus equipos</li><li>Impresión en PETG o ASA</li><li>Montaje, cableado y ventilación</li></ul>
@@ -449,7 +449,7 @@ export const CONFIG_INFO = `
 <li><h3>Tapas</h3><p class="muted">Pulsa «Diseñar» o haz doble clic en una tapa del 3D para poner ventiladores, rejillas, keystones o tu DXF.</p></li>
 <li><h3>Descarga</h3><p class="muted">Elige tu impresora y descarga el ZIP con todos los STL y la tornillería.</p></li>
 </ol>
-<p class="muted" style="margin-top:24px">Todo se calcula en tu navegador con <a href="https://github.com/elalish/manifold" rel="noopener">Manifold</a> y <a href="https://threejs.org/" rel="noopener">three.js</a>; tu diseño se guarda en este navegador. ¿Dudas con la impresión o el montaje? Lee la <a href="/guia/rack-10-pulgadas-impreso-3d/">guía paso a paso</a> o mira <a href="/equipos/">las medidas de los equipos</a>.</p>
+<p class="muted" style="margin-top:24px">Todo se calcula en tu navegador con <a href="https://github.com/elalish/manifold" rel="noopener">Manifold</a> y <a href="https://threejs.org/" rel="noopener">three.js</a>; tu diseño se guarda en este navegador. ${isHidden('/guia/') ? '¿Buscas un equipo concreto? Mira' : '¿Dudas con la impresión o el montaje? Lee la <a href="/guia/rack-10-pulgadas-impreso-3d/">guía paso a paso</a> o mira'} <a href="/equipos/">las medidas de los equipos</a>.</p>
 </div></section>`;
 
 export const CONFIG_META = {
