@@ -1,7 +1,7 @@
 // Plantilla común de todas las páginas: <head> con SEO, cabecera, pie
 export const SITE = {
   url: 'https://pily.es',            // dominio canónico (sin barra final)
-  name: 'pily.es',
+  name: 'pily',                     // marca visible (el dominio sigue siendo pily.es)
   tagline: 'Home lab en rack de 10″ impreso en 3D',
   author: 'Ángel',                  // nombre que firma guías y recomendaciones
   locale: 'es_ES',
@@ -9,7 +9,22 @@ export const SITE = {
   // Pon aquí tu correo o un enlace de contacto (formulario, Telegram…) para «Te lo monto».
   // Mientras esté vacío, la web muestra el botón de GitHub en su lugar.
   contact: '',
+  // Secciones ocultas (borrado lógico): no se generan, no salen en menú, pie, enlaces ni sitemap.
+  // El código sigue en pages.mjs; para volver a publicarlas basta con quitarlas de esta lista.
+  hidden: ['/guia/', '/recomendaciones/'],
 };
+
+export const isHidden = (p) => SITE.hidden.some(h => p.startsWith(h));
+// Devuelve el HTML solo si la sección enlazada está publicada
+export const ifShown = (p, html) => isHidden(p) ? '' : html;
+// Quita del HTML los enlaces a secciones ocultas: botones y <li> enteros fuera; el resto se queda como texto
+export function stripHidden(html) {
+  const hid = (h) => h.startsWith('/') && isHidden(h);
+  return html
+    .replace(/<li><a href="([^"]+)"[^>]*>[\s\S]*?<\/a><\/li>/g, (m, h) => hid(h) ? '' : m)
+    .replace(/<a class="btn[^"]*" href="([^"]+)"[^>]*>[\s\S]*?<\/a>/g, (m, h) => hid(h) ? '' : m)
+    .replace(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (m, h, t) => hid(h) ? t : m);
+}
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const abs = (p) => SITE.url + p;
@@ -23,7 +38,7 @@ const NAV = [
   ['/equipos/', 'Equipos'],
   ['/guia/rack-10-pulgadas-impreso-3d/', 'Guía'],
   ['/recomendaciones/', 'Qué compro'],
-];
+].filter(([h]) => !isHidden(h));
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap';
 
@@ -36,7 +51,7 @@ export function page({ path, title, description, body, jsonld = [], crumbs = nul
   if (crumbs) ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['/', 'Inicio'], ...crumbs].map(([p, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: abs(p) })) });
   const nav = NAV.map(([h, n]) => `<a href="${h}"${path.startsWith(h) ? ' aria-current="page"' : ''}>${n}</a>`).join('');
   const crumbHtml = crumbs ? `<nav class="crumbs" aria-label="Migas de pan"><a href="/">Inicio</a>${crumbs.map(([p, n], i) => i === crumbs.length - 1 ? ` / <span aria-current="page">${esc(n)}</span>` : ` / <a href="${p}">${esc(n)}</a>`).join('')}</nav>` : '';
-  const html = `<!doctype html>
+  let html = `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -70,7 +85,7 @@ ${extraHead}
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="site-head">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="${SITE.name}, inicio">${LOGO}<span class="wm">pily<b>.es</b></span></a>
+    <a class="logo" href="/" aria-label="${SITE.name}, inicio">${LOGO}<span class="wm">pily</span></a>
     <nav class="nav" aria-label="Principal">${nav}<a class="cta" href="/te-lo-monto/">Te lo monto</a></nav>
     <details class="menu"><summary>Menú</summary><div class="menu-list">${nav}<a href="/te-lo-monto/">Te lo monto</a></div></details>
   </div>
@@ -82,6 +97,7 @@ ${app ? '' : footer()}
 </body>
 </html>
 `;
+  html = stripHidden(html);
   if (path.endsWith('.html')) return html;
   // Enlaces relativos: la web funciona igual en pily.es que en una subcarpeta (GitHub Pages)
   const depth = path.split('/').filter(Boolean).length;
@@ -94,18 +110,18 @@ function footer() {
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="logo" href="/">${LOGO}<span class="wm">pily<b>.es</b></span></a>
-        <p class="muted" style="margin-top:12px;max-width:36ch">Home lab en casa con un rack de 10″ impreso en 3D: diseña el tuyo, sigue la guía o deja que te lo monte.</p>
+        <a class="logo" href="/">${LOGO}<span class="wm">pily</span></a>
+        <p class="muted" style="margin-top:12px;max-width:36ch">Home lab en casa con un rack de 10″ impreso en 3D: diseña el tuyo${ifShown('/guia/', ', sigue la guía')} o deja que te lo monte.</p>
       </div>
       <div><h4>Herramientas</h4><ul>
         <li><a href="/configurador/">Configurador de rack</a></li>
         <li><a href="/equipos/">Medidas de equipos</a></li>
       </ul></div>
-      <div><h4>Aprende</h4><ul>
+      ${SITE.hidden.includes('/guia/') && SITE.hidden.includes('/recomendaciones/') ? '' : `<div><h4>Aprende</h4><ul>
         <li><a href="/guia/rack-10-pulgadas-impreso-3d/">Guía: rack de 10″ impreso</a></li>
         <li><a href="/guia/rack-10-vs-19-pulgadas/">Rack de 10″ o de 19″</a></li>
         <li><a href="/recomendaciones/">Qué compro y por qué</a></li>
-      </ul></div>
+      </ul></div>`}
       <div><h4>Proyecto</h4><ul>
         <li><a href="/te-lo-monto/">Te lo monto</a></li>
         <li><a href="${SITE.github}" rel="noopener">Código en GitHub</a></li>
