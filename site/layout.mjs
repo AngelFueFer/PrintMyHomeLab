@@ -1,4 +1,8 @@
 // Plantilla común de todas las páginas: <head> con SEO, cabecera, pie
+import fs from 'fs';
+import crypto from 'crypto';
+// Versión del CSS para que los navegadores no usen uno antiguo de caché (assets/ se cachea 7 días)
+const CSS_V = crypto.createHash('sha1').update(fs.readFileSync(new URL('./site.css', import.meta.url))).digest('hex').slice(0, 8);
 export const SITE = {
   url: 'https://pily.es',            // dominio canónico (sin barra final)
   name: 'pily',                     // marca visible (el dominio sigue siendo pily.es)
@@ -76,7 +80,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=${CSS_V}">
 ${css ? `<style>${css}</style>` : ''}
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 ${extraHead}
